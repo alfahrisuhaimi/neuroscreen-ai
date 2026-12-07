@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroScreen-AI — Skrining Risiko Dini Penyakit Alzheimer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 1.98-3A2.5 2.5 0 0 1 9.5 2Z"/>
+            <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-1.98-3A2.5 2.5 0 0 0 14.5 2Z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">NeuroScreen-AI</div>
+          <div class="brand-sub">Klasifikasi Risiko Dini Alzheimer • K-NN &amp; Gaussian Naïve Bayes</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="screening" type="button">Skrining Pasien</button>
+        <button class="nav-tab" data-tab="performance" type="button">Performa Model</button>
+        <button class="nav-tab" data-tab="about" type="button">Tentang Sistem</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== TAB 1: SKRINING PASIEN ==================== -->
+    <section id="tab-screening" class="tab-panel active">
+      <!-- Hero Banner & Quick Presets -->
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="badge-pill">Sistem Pendukung Keputusan Skrining Awal</span>
+          <h1>Analisis Risiko Dini Penyakit Alzheimer</h1>
+          <p>Masukkan profil klinis, gaya hidup, dan asesmen kognitif pasien untuk mendapatkan prediksi paralel dari model tersimpan <strong>K-Nearest Neighbors (k=5)</strong> dan <strong>Gaussian Naïve Bayes</strong>.</p>
+        </div>
+        <div class="preset-bar">
+          <span class="preset-label">Coba Contoh Cepat:</span>
+          <div class="preset-buttons">
+            <button type="button" class="btn-preset btn-preset-high" data-preset="high">Pasien Risiko Tinggi</button>
+            <button type="button" class="btn-preset btn-preset-borderline" data-preset="borderline">Pasien Borderline</button>
+            <button type="button" class="btn-preset btn-preset-low" data-preset="low">Pasien Risiko Rendah</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <!-- Left Column: Input Form -->
+        <form id="screening-form" class="form-column">
+          <!-- Group 1: Kognitif & Perilaku -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>1. Asesmen Kognitif &amp; Perilaku</h2>
+                <p class="card-desc">Indikator pembeda terkuat dalam klasifikasi risiko Alzheimer.</p>
+              </div>
+              <span class="tag-primary">Prioritas Utama</span>
+            </div>
+
+            <div class="field-grid">
+              <div class="field">
+                <div class="field-top">
+                  <label for="MMSE">Skor MMSE (Mini-Mental State)</label>
+                  <span class="val-badge" id="val-MMSE">16.5</span>
+                </div>
+                <input type="range" id="range-MMSE" min="0" max="30" step="0.1" value="16.5" />
+                <div class="field-bottom">
+                  <span class="hint">0 = gangguan berat • 30 = normal</span>
+                  <input type="number" id="MMSE" name="MMSE" min="0" max="30" step="0.1" value="16.5" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="FunctionalAssessment">Functional Assessment</label>
+                  <span class="val-badge" id="val-FunctionalAssessment">5.1</span>
+                </div>
+                <input type="range" id="range-FunctionalAssessment" min="0" max="10" step="0.1" value="5.1" />
+                <div class="field-bottom">
+                  <span class="hint">0 = sangat terbatas • 10 = optimal</span>
+                  <input type="number" id="FunctionalAssessment" name="FunctionalAssessment" min="0" max="10" step="0.1" value="5.1" required />
+                </div>
+              </div>
+
+              <div class="field">
+                <div class="field-top">
+                  <label for="ADL">Activities of Daily Living (ADL)</label>
+                  <span class="val-badge" id="val-ADL">4.2</span>
+                </div>
+                <input type="range" id="range-ADL" min="0" max="10" step="0.1" value="4.2" />
+                <div class="field-bottom">
+                  <span class="hint">0 = bergantung penuh • 10 = mandiri</span>
+                  <input type="number" id="ADL" name="ADL" min="0" max="10" step="0.1" value="4.2" required />
+                </div>
+              </div>
+
+              <div class="toggle-pair">
+                <label class="toggle-card">
+                  <input type="checkbox" id="MemoryComplaints" name="MemoryComplaints" checked />
+                  <span class="toggle-ui"></span>
+                  <span class="toggle-text">
+                    <strong>Keluhan Memori</strong>
+                    <small>Pasien sering mengeluh lupa</small>
+                  </span>
+                </label>
+
+                <label class="toggle-card">
+                  <input type="checkbox" id="BehavioralProblems" name="BehavioralProblems" />
+                  <span class="toggle-ui"></span>
+                  <span class="toggle-text">
+                    <strong>Masalah Perilaku</strong>
+                    <small>Perubahan emosi/perilaku</small>
+                  </span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 2: Profil Klinis & Lipid -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>2. Profil Klinis &amp; Lipid Darah</h2>
+                <p class="card-desc">Indeks TG/HDL dihitung otomatis dari Trigliserida &amp; HDL.</p>
+              </div>
+              <span class="tag-secondary">Biomarka Klinis</span>
+            </div>
+
+            <div class="field-grid two-col">
+              <div class="field-compact">
+                <label for="DiastolicBP">Tekanan Darah Diastolik (mmHg)</label>
+                <input type="number" id="DiastolicBP" name="DiastolicBP" min="50" max="130" step="1" value="85" required />
+                <span class="hint">Rentang normal: 60–90 mmHg</span>
+              </div>
+
+              <div class="field-compact">
+                <label for="CholesterolTotal">Kolesterol Total (mg/dL)</label>
+                <input type="number" id="CholesterolTotal" name="CholesterolTotal" min="100" max="350" step="0.5" value="225" required />
+                <span class="hint">Rentang dataset: 150–300 mg/dL</span>
+              </div>
+
+              <div class="field-compact">
+                <label for="CholesterolLDL">Kolesterol LDL (mg/dL)</label>
+                <input type="number" id="CholesterolLDL" name="CholesterolLDL" min="40" max="250" step="0.5" value="130" required />
+                <span class="hint">Rentang dataset: 50–200 mg/dL</span>
+              </div>
+
+              <div class="field-compact">
+                <label for="CholesterolTriglycerides">Trigliserida (mg/dL)</label>
+                <input type="number" id="CholesterolTriglycerides" name="CholesterolTriglycerides" min="40" max="450" step="0.5" value="215" required />
+                <span class="hint">Rentang dataset: 50–400 mg/dL</span>
+              </div>
+
+              <div class="field-compact">
+                <label for="CholesterolHDL">Kolesterol HDL (mg/dL) <em>(bantu hitung TG/HDL)</em></label>
+                <input type="number" id="CholesterolHDL" name="CholesterolHDL" min="15" max="120" step="0.5" value="52.4" required />
+                <span class="hint">Otomatis memperbarui Indeks TG/HDL</span>
+              </div>
+
+              <div class="field-compact computed-box">
+                <label for="TG_HDL_Index">Indeks TG/HDL <em>(Otomatis)</em></label>
+                <input type="number" id="TG_HDL_Index" name="TG_HDL_Index" min="0.5" max="25" step="0.01" value="4.10" required />
+                <span class="hint">Trigliserida ÷ HDL (bisa diubah manual)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Group 3: Gaya Hidup -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2>3. Pola Gaya Hidup &amp; Kesehatan Umum</h2>
+                <p class="card-desc">Faktor modifikasi risiko jangka panjang.</p>
+              </div>
+              <span class="tag-secondary">Gaya Hidup</span>
+            </div>
+
+            <div class="field-grid two-col">
+              <div class="field-compact">
+                <label for="BMI">Indeks Massa Tubuh / BMI (kg/m²)</label>
+                <input type="number" id="BMI" name="BMI" min="15" max="45" step="0.1" value="27.5" required />
+                <span class="hint">Normal: 18,5–24,9 kg/m²</span>
+              </div>
+
+              <div class="field-compact">
+                <label for="DietQuality">Kualitas Diet (0–10)</label>
+                <input type="number" id="DietQuality" name="DietQuality" min="0" max="10" step="0.1" value="4.8" required />
+                <span class="hint">Semakin tinggi semakin sehat</span>
+              </div>
+
+              <div class="field-compact">
+                <label for="SleepQuality">Kualitas Tidur (4–10)</label>
+                <input type="number" id="SleepQuality" name="SleepQuality" min="4" max="10" step="0.1" value="6.4" required />
+                <span class="hint">4 = buruk • 10 = sangat nyenyak</span>
+              </div>
+
+              <div class="field-compact">
+                <label for="PhysicalActivity">Aktivitas Fisik (jam/minggu)</label>
+                <input type="number" id="PhysicalActivity" name="PhysicalActivity" min="0" max="10" step="0.1" value="4.2" required />
+                <span class="hint">Rentang: 0–10 jam/minggu</span>
+              </div>
+
+              <div class="field-compact">
+                <label for="AlcoholConsumption">Konsumsi Alkohol (unit/minggu)</label>
+                <input type="number" id="AlcoholConsumption" name="AlcoholConsumption" min="0" max="20" step="0.1" value="8.5" required />
+                <span class="hint">Rentang: 0–20 unit/minggu</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button type="submit" id="btn-predict" class="btn-primary">
+              <span class="btn-text">Analisis Risiko Sekarang</span>
+              <span class="spinner hidden" id="predict-spinner"></span>
+            </button>
+            <button type="button" id="btn-reset" class="btn-ghost">Reset Nilai</button>
+          </div>
+        </form>
+
+        <!-- Right Column: Sticky Result Panel -->
+        <aside class="result-column">
+          <div class="card result-card sticky-panel">
+            <div class="result-header">
+              <h2>Hasil Klasifikasi NeuroScreen-AI</h2>
+              <span class="status-dot" id="model-status">Model Aktif</span>
+            </div>
+
+            <!-- Empty state -->
+            <div id="result-empty" class="empty-state">
+              <div class="empty-icon">🧠</div>
+              <h3>Siap Melakukan Skrining</h3>
+              <p>Atur parameter klinis &amp; kognitif di sebelah kiri atau pilih salah satu <strong>Contoh Cepat</strong>, lalu klik <em>Analisis Risiko Sekarang</em>.</p>
+            </div>
+
+            <!-- Result content -->
+            <div id="result-content" class="hidden">
+              <!-- Consensus Banner -->
+              <div id="consensus-banner" class="consensus-banner level-low">
+                <div class="consensus-top">
+                  <span class="consensus-badge" id="consensus-badge">HASIL KONSENSUS</span>
+                  <span class="avg-score" id="avg-score">Rerata Risiko: 0%</span>
+                </div>
+                <h3 id="consensus-title">—</h3>
+                <p id="consensus-summary">—</p>
+              </div>
+
+              <!-- Model Comparison Cards -->
+              <div class="model-results-grid">
+                <div class="model-box">
+                  <div class="model-box-head">
+                    <span class="model-name">K-Nearest Neighbors</span>
+                    <span class="model-tag">k = 5 • Euclidean</span>
+                  </div>
+                  <div class="model-pred" id="knn-label">—</div>
+                  <div class="prob-row">
+                    <span>Probabilitas Alzheimer</span>
+                    <strong id="knn-prob">0%</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill fill-knn" id="knn-bar" style="width: 0%"></div>
+                  </div>
+                  <div class="model-meta">Akurasi Uji: 82,17% • F1: 74,16%</div>
+                </div>
+
+                <div class="model-box">
+                  <div class="model-box-head">
+                    <span class="model-name">Gaussian Naïve Bayes</span>
+                    <span class="model-tag">Probabilistik Normal</span>
+                  </div>
+                  <div class="model-pred" id="gnb-label">—</div>
+                  <div class="prob-row">
+                    <span>Probabilitas Alzheimer</span>
+                    <strong id="gnb-prob">0%</strong>
+                  </div>
+                  <div class="progress-track">
+                    <div class="progress-fill fill-gnb" id="gnb-bar" style="width: 0%"></div>
+                  </div>
+                  <div class="model-meta">ROC-AUC: 0,8872 • 5-Fold CV: 81,06%</div>
+                </div>
+              </div>
+
+              <!-- Clinical Highlights -->
+              <div class="highlights-box">
+                <h4>Sorotan Indikator Klinis &amp; Kognitif</h4>
+                <ul id="highlights-list" class="highlights-list"></ul>
+              </div>
+
+              <!-- Disclaimer -->
+              <div class="disclaimer">
+                <strong>Catatan Medis:</strong> NeuroScreen-AI adalah sistem skrining awal untuk tujuan edukasi dan tugas besar, bukan pengganti diagnosis resmi dokter spesialis saraf.
+              </div>
+            </div>
+
+            <!-- Session History -->
+            <div id="history-section" class="history-section hidden">
+              <div class="history-head">
+                <h4>Riwayat Uji Sesi Ini</h4>
+                <button type="button" id="btn-clear-history" class="link-clear">Hapus</button>
+              </div>
+              <div id="history-list" class="history-list"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PERFORMA MODEL ==================== -->
+    <section id="tab-performance" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>Perbandingan Performa K-NN dan Gaussian Naïve Bayes</h2>
+            <p class="card-desc">Evaluasi pada 645 data uji terstratifikasi (30%) dan 5-Fold Cross-Validation pada 2.149 pasien.</p>
+          </div>
+          <span class="tag-primary">15 Fitur Terpilih</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Akurasi Terbaik (Data Uji)</span>
+            <strong class="kpi-val">82,17%</strong>
+            <span class="kpi-sub">K-NN (k=5, 15 Fitur) • +10,23% vs 35 Fitur</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">ROC-AUC Tertinggi</span>
+            <strong class="kpi-val">0,8872</strong>
+            <span class="kpi-sub">Gaussian Naïve Bayes (15 Fitur)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Rata-rata 5-Fold CV</span>
+            <strong class="kpi-val">81,06%</strong>
+            <span class="kpi-sub">Gaussian NB (±2,25%) vs K-NN 80,32% (±1,12%)</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Data Pasien</span>
+            <strong class="kpi-val">2.149</strong>
+            <span class="kpi-sub">1.389 Non-Alzheimer • 760 Alzheimer</span>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model &amp; Skenario</th>
+                <th>Akurasi (%)</th>
+                <th>Presisi Alz (%)</th>
+                <th>Recall Alz (%)</th>
+                <th>Spesifisitas (%)</th>
+                <th>F1-Score Alz (%)</th>
+                <th>ROC-AUC</th>
+              </tr>
+            </thead>
+            <tbody id="metrics-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="gallery-grid">
+        <div class="card fig-card">
+          <h3>Arsitektur Pipeline NeuroScreen-AI</h3>
+          <img src="/figures/fig1_arsitektur_neuroscreen.png" alt="Arsitektur NeuroScreen-AI" />
+        </div>
+        <div class="card fig-card">
+          <h3>Distribusi Pola Kognitif &amp; Klinis</h3>
+          <img src="/figures/fig2_pola_klinis_kognitif.png" alt="Pola Klinis Kognitif" />
+        </div>
+        <div class="card fig-card">
+          <h3>Confusion Matrix (645 Data Uji)</h3>
+          <img src="/figures/fig3_confusion_matrix.png" alt="Confusion Matrix" />
+        </div>
+        <div class="card fig-card">
+          <h3>Kurva ROC &amp; Perbandingan Metrik</h3>
+          <img src="/figures/fig4_roc_dan_metrik.png" alt="Kurva ROC" />
+        </div>
+        <div class="card fig-card fig-wide">
+          <h3>Sensitivitas Nilai k pada K-NN &amp; Dampak Seleksi Fitur</h3>
+          <img src="/figures/fig5_sensitivitas_k_dan_seleksi_fitur.png" alt="Sensitivitas k" />
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: TENTANG SISTEM ==================== -->
+    <section id="tab-about" class="tab-panel">
+      <div class="card about-card">
+        <span class="badge-pill">Tugas Besar • Program Studi Teknik Komputer • Universitas Telkom</span>
+        <h2>NeuroScreen-AI: Sistem Klasifikasi Risiko Dini Penyakit Alzheimer Berbasis Pola Klinis dan Kognitif Menggunakan K-Nearest Neighbors (K-NN) dan Gaussian Naïve Bayes</h2>
+        <p>Aplikasi web ini merupakan implementasi langsung dari model pembelajaran mesin tersimpan (<code>alz_knn_model.pkl</code>, <code>alz_nb_model.pkl</code>, dan <code>model_features.pkl</code>) yang dilatih pada dataset klinis sebanyak 2.149 pasien dengan 15 fitur paling diskriminatif.</p>
+
+        <div class="about-grid">
+          <div class="about-box">
+            <h3>Tim Pengembang</h3>
+            <ul>
+              <li><strong>Alfahri Suhaimi</strong> — 101032580002</li>
+              <li><strong>Adib</strong> — 101032580004</li>
+              <li><strong>Yahya</strong> — 101032580005</li>
+            </ul>
+            <p class="muted">Program Studi Teknik Komputer, Fakultas Teknik Elektro, Universitas Telkom, Bandung.</p>
+          </div>
+
+          <div class="about-box">
+            <h3>15 Fitur Aktif Model</h3>
+            <div class="chip-list">
+              {% for feat in features %}
+                <span class="chip">{{ feat }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      NeuroScreen-AI • Sistem Klasifikasi Risiko Dini Penyakit Alzheimer (K-NN &amp; Gaussian Naïve Bayes) • Teknik Komputer Universitas Telkom
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
